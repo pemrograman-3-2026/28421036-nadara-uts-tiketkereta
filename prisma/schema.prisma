@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  username String @unique
+  password String
+  creted_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+
+model penumpang { 
+  id_penumpang Int @id @default(autoincrement())
+  nama String @unique
+  email String
+  no_telp String 
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  tiket tiket[]
+
+  @@map("penumpangs")
+}
+
+model kereta { 
+  id_kereta Int @id @default(autoincrement())
+  nama_kereta String @unique
+  kelas String
+  jadwal jadwal[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("keretas")
+}
+
+model stasiun {
+  id_stasiun Int @id @default(autoincrement())
+  nama String 
+  kota String  
+  jadwal jadwal[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("stasiuns")
+}
+
+model jadwal {
+  id_jadwal Int @id @default(autoincrement())
+  id_kereta  Int
+  id_stasiun Int
+  waktu_berangkat DateTime @default(now())
+  waktu_tiba DateTime @default(now())
+  kereta kereta @relation(fields: [id_kereta], references: [id_kereta])
+  asal stasiun @relation(fields: [id_stasiun], references: [id_stasiun])
+  tiket tiket[]
+
+  @@map("jadwals")
+}
+
+model tiket {
+  id_tiket Int @id @default(autoincrement())
+  id_penumpang Int
+  id_jadwal Int
+  nomor_kursi String
+  harga String
+  penumpang penumpang @relation(fields: [id_penumpang],references: [id_penumpang])
+  jadwal jadwal @relation(fields: [id_jadwal],references: [id_jadwal]) 
+
+  @@map("tikets")
+}
