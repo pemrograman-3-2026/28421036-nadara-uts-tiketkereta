@@ -9,97 +9,56 @@ export const create = async (req,res) => {
             kota : body.kota,
             asal_jadwal : body.asal_jadwal,
             tujuan_jadwal : body.tujuan_jadwal
-
         }
     }
-
     )
-
-
     return res.json ({
         message : "stasiun berhasil ditambahkan"
     })
-
 }
 
-export const getById = async (req,res) => {
-    const id_stasiun =req.body.id_stasiun
-    const stasiun = await prisma.stasiun.findUnique({
-        where : {
+export const GetAllstasiun = async (req, res) => {
+    const data = await prisma.stasiun.findMany({})
+
+    res.json(data)
+}
+
+export const getstasiunByID = async (req, res) => {
+
+    const id_stasiun = req.params.id
+
+    const data = await prisma.stasiun.findUnique({
+        where: {
             id_stasiun: Number(id_stasiun)
         }
     })
-    if (!stasiun){
-        return res.status(400).json({
-            message : "data tidak ditemukan"
-        })
-    }
-     return res.json({
-        message : "berhasil mengambil data",
-        data : stasiun
+    res.json(data)
+}
+
+export const updatestasiun = async (req, res) => {
+    const id_stasiun = Number (req.params.id)
+
+    await prisma.stasiun.update({
+        where:{
+            id_stasiun: id_stasiun
+        },
+        data: req.body
+    })
+    res.json({
+        message: 'Data was updated successfully'
     })
 }
 
-export const getALL =  async (req,res) => {
-    const stasiun = await prisma.stasiun.findMany({
-    })
+export const deletstasiun = async (req, res) => {
+    const id_stasiun = Number (req.params.id)
 
-     return res.json({
-        message : "berhasil mengambil semua data",
-        data : stasiun
-    })
-}
+    await prisma.stasiun.delete({
+        where:{
+            id_stasiun: id_stasiun
+        },
+})
+res.json({
+    message: 'data was delete successfully'
+})
 
-export const update = async (req,res) => {
-    try {
-        const { id_stasiun, nama, kota, jadwal  } = req.body
-
-        const updatestasiun = await prisma.stasiun.update({
-            where: {
-                id_stasiun: Number(id_stasiun)
-            },
-            data: {
-                id_stasiun: id_stasiun,
-                nama: nama,
-                kota: kota,
-                asal_jadwal: asal_jadwal,
-                tujuan_jadwal: tujuan_jadwal
-
-            }, 
-            include: {
-                pemesanan:true
-            }
-        })
-
-       return res.json({
-            message: "data berhasil diperbarui",
-            data: updatestasiun
-        })
-
-    } catch (error) {
-        
-       return res.status(400).json({
-            message: "data gagal diperbarui, id tidak ditemukan "
-        })
-    }
-}
-
-export const destroy = async (req, res) => {
-    try {
-        const { id_stasiun } = req.body
-
-        await prisma.stasiun.delete({
-            where: {
-                id_stasiun: Number(id_stasiun)
-            }
-        })
-
-        return res.json({
-            message: "Data stasiun berhasil dihapus"
-        })
-    } catch (error) {
-        return res.status(400).json({
-            message: "Gagal menghapus, ID tidak ditemukan"
-        })
-    }
 }

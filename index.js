@@ -5,10 +5,16 @@ import stasiunRoute from './routes/stasiun.route.js'
 import tiketnRoute from './routes/tiket.route.js'
 import jadwalRoute from './routes/jadwal.route.js'
 import userRoute from './routes/user.router.js'
+import path from 'path'
+import cors from 'cors'
 
 
 const app = express()
 app.use(express.json())
+app.use(cors())
+
+const imagePath = express.static(path.join(process.cwd(), 'uploads'))
+app.use('/image', imagePath)
 
 app.get('/', (req, res) => {
     res.send("Helloworld!")

@@ -74,6 +74,7 @@ model tiket {
   id_jadwal Int
   nomor_kursi String
   harga String
+  image String
   penumpang penumpang @relation(fields: [id_penumpang],references: [id_penumpang])
   jadwal jadwal @relation(fields: [id_jadwal],references: [id_jadwal]) 
 

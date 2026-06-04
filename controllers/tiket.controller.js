@@ -1,99 +1,74 @@
-import {prisma} from "../lib/prisma.js"
+import { existsSync, unlinkSync } from "fs"
+import { prisma } from "../lib/prisma.js"
+import { title } from "process";
 
-export const create = async (req,res) => {
+
+const removefilesFromStatic = async (filename) => {
+    existsSync (`./uploads/${filename}`) && unlinkSync(`./uploads/${filename}`);
+}
+
+export const create = async (req, res) => {
+    console.log(req.file)
+    const filename = req.file.filename
     const body = req.body
 
     await prisma.tiket.create({
-        data : {
-            id_penumpang:body.id_penumpang,
-            id_jadwal:body.id_jadwal,
-            nomor_kursi : body.nomor_kursi,
-            harga : body.harga,
+        data: {
+            id_penumpang: Number(body.id_penumpang),
+            id_jadwal: Number(body.id_jadwal),
+            nomor_kursi: body.nomor_kursi,
+            harga: body.harga,
+            image: filename
         }
-    }
-
-    )
-
-
-    return res.json ({
-        message : "tiket berhasil disimpan"
     })
 
+    res.json({
+        message: 'tiket successfully'
+    })
 }
 
-export const getById = async (req,res) => {
-    const id_tiket =req.body.id_tiket
-    const tiket = await prisma.tiket.findUnique({
-        where : {
+export const GetAlltiket = async (req, res) => {
+    const data = await prisma.tiket.findMany({})
+
+    res.json(data)
+}
+
+export const gettiketByID = async (req, res) => {
+
+    const id_tiket = req.params.id
+
+    const data = await prisma.tiket.findUnique({
+        where: {
             id_tiket: Number(id_tiket)
         }
     })
-    if (!tiket){
-        return res.status(400).json({
-            message : "data tidak ditemukan"
-        })
-    }
-     return res.json({
-        message : "berhasil mengambil data",
-        data : tiket
+    res.json(data)
+}
+
+export const updatetiket = async (req, res) => {
+    const id_tiket = Number (req.params.id)
+
+    await prisma.tiket.update({
+        where:{
+            id_tiket: id_tiket
+        },
+        data: req.body
+    })
+    res.json({
+        message: 'Data was updated successfully'
     })
 }
 
-export const getALL =  async (req,res) => {
-    const tiket = await prisma.tiket.findMany({
-    })
+export const delettiket = async (req, res) => {
+    const id_tiket = Number (req.params.id)
 
-     return res.json({
-        message : "berhasil mengambil semua data",
-        data : tiket
-    })
-}
+    await prisma.tiket.delete({
+        where:{
+            id_tiket: id_tiket
+        },
+})
+res.json({
+    message: 'data was delete successfully'
+})
 
-export const update = async (req,res) => {
-    try {
-        const { id_tiket, id_penumpang, id_jadwal, nomor_kursi, harga } = req.body
-
-        const updatetiket = await prisma.tiket.update({
-            where: {
-                id_tiket: Number(id_tiket)
-            },
-            data: {
-                id_penumpang: id_penumpang,
-                id_jadwal: id_jadwal,
-                nomor_kursi: nomor_kursi,
-                harga: harga
-            }
-        })
-
-       return res.json({
-            message: "data berhasil diperbarui",
-            data: updatetiket
-        })
-
-    } catch (error) {
-        
-       return res.status(400).json({
-            message: "data gagal diperbarui, id tidak ditemukan "
-        })
-    }
-}
-
-export const destroy = async (req, res) => {
-    try {
-        const { id_tiket } = req.body
-
-        await prisma.tiket.delete({
-            where: {
-                id_tiket: Number(id_tiket)
-            }
-        })
-
-        return res.json({
-            message: "Data tiket berhasil dihapus"
-        })
-    } catch (error) {
-        return res.status(400).json({
-            message: "Gagal menghapus, ID tidak ditemukan"
-        })
-    }
 }
