@@ -5,12 +5,10 @@ export const create = async (req,res) => {
 
     await prisma.jadwal.create({
      data: {
-     kereta: {
-      connect: { id_kereta: 1 }
-    },
-     asal: {
-      connect: { id_stasiun: 1 }
-    }
+        waktu_berangkat: body.waktu_berangkat,
+        waktu_tiba: body.waktu_tiba,
+        id_kereta: Number (body.id_kereta),
+        id_stasiun: Number (body.id_stasiun)
   }
 })
     return res.json ({
@@ -20,7 +18,12 @@ export const create = async (req,res) => {
 }
 
 export const GetAlljadwal = async (req, res) => {
-    const data = await prisma.jadwal.findMany({})
+    const data = await prisma.jadwal.findMany({
+        include: {
+            kereta: true,
+            asal: true
+        }
+    })
 
     res.json(data)
 }

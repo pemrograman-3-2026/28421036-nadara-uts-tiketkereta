@@ -28,7 +28,12 @@ export const create = async (req, res) => {
 }
 
 export const GetAlltiket = async (req, res) => {
-    const data = await prisma.tiket.findMany({})
+    const data = await prisma.tiket.findMany({
+        include: {
+            penumpang: true,
+            jadwal: true
+        }
+    })
 
     res.json(data)
 }

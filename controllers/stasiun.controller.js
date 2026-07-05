@@ -6,9 +6,7 @@ export const create = async (req,res) => {
     await prisma.stasiun.create({
         data : {
             nama : body.nama,
-            kota : body.kota,
-            asal_jadwal : body.asal_jadwal,
-            tujuan_jadwal : body.tujuan_jadwal
+            kota : body.kota
         }
     }
     )

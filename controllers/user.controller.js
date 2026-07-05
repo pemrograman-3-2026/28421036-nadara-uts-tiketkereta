@@ -13,7 +13,7 @@ export const register = async (req, res) => {
 
     if (isUsernameExist){
         return res.status(400).json({
-            message: 'name Already Exist'
+            message: 'Username Already Exist'
         })
     }
 
@@ -22,8 +22,7 @@ export const register = async (req, res) => {
     await prisma.user.create({
         data: {
             username: body.username,
-            password: hashPassword,
-
+            password: hashPassword
         }
     })
 
@@ -57,10 +56,24 @@ export const login = async (req, res) => {
         })
     }
 
+    const dataSession = JSON.stringify({
+        username,
+        role: isUsernameExist.role
+    })
+
+    res.cookie('user', dataSession, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 1000 * 60 * 60 * 24 * 7
+    })
+
     return res.json ({
         message: 'Login Successfully',
         data: {
-            username:isUsernameExist.username
+            username:isUsernameExist.username,
+            role: isUsernameExist.role
         }
     })
 }
